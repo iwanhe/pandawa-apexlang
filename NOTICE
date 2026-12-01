@@ -1,0 +1,33 @@
+pandawa-apexlang
+Copyright 2026 Iwan Herdian dan kontributor Tim PANDAWA
+
+Produk ini dilisensikan di bawah Apache License, Version 2.0 (lihat LICENSE).
+
+Produk ini menyertakan materi pihak ketiga dari Oracle yang dilisensikan di
+bawah Universal Permissive License (UPL), Version 1.0. Materi tersebut tetap
+berada di bawah lisensi aslinya, bukan Apache-2.0:
+
+- .claude/skills/apexlang/
+  Skill APEXlang resmi Oracle (https://github.com/oracle/skills).
+  Lisensi: .claude/skills/apexlang/LICENSE.txt
+
+- .claude/skills/db/
+  Skill Oracle Database (https://github.com/oracle/skills/tree/main/db).
+  Lisensi: UPL 1.0, sama dengan repo sumbernya.
+
+- plugins/pandawa-apexlang/skills/pandawa-apexlang/assets/apex-base/
+  Kerangka aplikasi APEXlang dari Oracle skills.
+  Lisensi: assets/apex-base/LICENSE-oracle-skills.txt
+
+- plugins/pandawa-apexlang/skills/pandawa-apexlang/references/ux-patterns/
+  Halaman Oracle APEX UX Pattern Catalog 26.2 (https://github.com/oracle/apex).
+  Lisensi: references/ux-patterns/LICENSE-oracle-apex.txt
+
+- plugins/pandawa-apexlang/skills/pandawa-apexlang/assets/apex-fa-icons-allowlist.txt
+  dan konvensi metadata AI (comments), diambil dari https://github.com/oracle/apex
+  (blueprints, sample-apps/ux-pattern-catalog).
+  Lisensi: assets/LICENSE-oracle-apex.txt
+
+Salinan skill di .claude/skills/pandawa-apexlang/ identik dengan folder skill
+kanonik di plugins/pandawa-apexlang/skills/pandawa-apexlang/ dan membawa
+lisensi yang sama.
