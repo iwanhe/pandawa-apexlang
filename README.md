@@ -114,5 +114,13 @@ Lihat [CONTRIBUTING.md](CONTRIBUTING.md). Ringkasnya:
 
 Masalah keamanan: [SECURITY.md](SECURITY.md).
 
-Lisensi skill APEXlang Oracle: UPL 1.0 (`.claude/skills/apexlang/LICENSE.txt`). Skill Oracle Database (`.claude/skills/db/`) berasal dari repo yang sama ([oracle/skills](https://github.com/oracle/skills)), juga UPL 1.0.
-Icon allowlist Font APEX dan konvensi metadata AI (`comments`) diambil dari [oracle/apex](https://github.com/oracle/apex/tree/26.2) (`blueprints`, `sample-apps/ux-pattern-catalog`), UPL 1.0 (`assets/LICENSE-oracle-apex.txt` di folder skill).
+## Lisensi
+
+Toolkit ini (generator, skill, template, dan dokumentasinya) dilisensikan di bawah [Apache License 2.0](LICENSE). Salinan lisensi juga ada di folder plugin dan skill, sehingga ikut terbawa saat dipasang sebagai plugin atau di-upload ke claude.ai. Dengan berkontribusi, Anda setuju kontribusi Anda dilisensikan dengan lisensi yang sama.
+
+Materi pihak ketiga dari Oracle tetap di bawah lisensi aslinya, Universal Permissive License (UPL) 1.0. Daftar lengkapnya ada di [NOTICE](NOTICE):
+
+- Skill APEXlang Oracle: `.claude/skills/apexlang/` (`LICENSE.txt`).
+- Skill Oracle Database: `.claude/skills/db/`, dari repo yang sama ([oracle/skills](https://github.com/oracle/skills)).
+- Kerangka aplikasi `assets/apex-base/` di folder skill (`LICENSE-oracle-skills.txt`).
+- Halaman UX Pattern Catalog (`references/ux-patterns/`), icon allowlist Font APEX, dan konvensi metadata AI (`comments`), dari [oracle/apex](https://github.com/oracle/apex/tree/26.2) (`assets/LICENSE-oracle-apex.txt` di folder skill).

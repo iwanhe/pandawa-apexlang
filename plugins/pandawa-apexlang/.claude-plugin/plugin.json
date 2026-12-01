@@ -6,5 +6,6 @@
     "name": "Tim PANDAWA"
   },
   "repository": "https://github.com/iwanhe/pandawa-apexlang",
+  "license": "Apache-2.0",
   "keywords": ["oracle-apex", "apexlang", "plsql", "pandawa", "generator"]
 }

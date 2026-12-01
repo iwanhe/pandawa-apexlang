@@ -4,6 +4,12 @@ Semua perubahan toolkit pandawa-apexlang (generator, skill, template repo). Vers
 
 Proyek yang dibuat dari versi lama: ambil skill terbaru, jalankan `scripts/generate.sh`, lalu commit hasilnya.
 
+## Belum dirilis
+
+- Lisensi Apache-2.0 untuk toolkit: `LICENSE` dan `NOTICE` di root, salinannya di `plugins/pandawa-apexlang/` dan `LICENSE.txt` di folder skill; field `license` di `plugin.json`; bagian Lisensi di README. Materi Oracle tetap UPL 1.0 dan didaftar di `NOTICE`.
+
+Bukti: CI pada PR ini. Tidak ada perubahan generator, `.apx`, atau SQL.
+
 ## 1.6.0 – 2026-11-08
 
 - `scripts/doctor.sh` (skill: `scripts/doctor.py`): cek kesiapan lingkungan dengan tingkat bukti *terbukti* / *terdeteksi*; `--deep` generate ulang di folder sementara dan menjalankan `apex validate`.
