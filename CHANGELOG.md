@@ -6,6 +6,8 @@ Proyek yang dibuat dari versi lama: ambil skill terbaru, jalankan `scripts/gener
 
 ## Belum dirilis
 
+- CI: SQLcl di-pin ke `26.3.1.301.1413` (versi run CI hijau terakhir, [46665520107](https://github.com/iwanhe/pandawa-apexlang/actions/runs/46665520107)) dengan verifikasi SHA-256, menggantikan `sqlcl-latest.zip` (#16). Job database-test kini juga mencetak `sql -V`. Cara upgrade di CONTRIBUTING.
+
 - Lisensi Apache-2.0 untuk toolkit: `LICENSE` dan `NOTICE` di root, salinannya di `plugins/pandawa-apexlang/` dan `LICENSE.txt` di folder skill; field `license` di `plugin.json`; bagian Lisensi di README. Materi Oracle tetap UPL 1.0 dan didaftar di `NOTICE`.
 
 Bukti: CI pada PR ini. Tidak ada perubahan generator, `.apx`, atau SQL.
