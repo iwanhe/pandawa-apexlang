@@ -39,6 +39,25 @@ SQLCL_BIN=~/sqlcl/bin/sql scripts/doctor.sh --deep   # + generate ulang dan apex
 4. Buka PR berisi ringkasan perubahan, dampak ke proyek turunan (perlu install ulang? import ulang?), dan bukti (link run CI/E2E, uji manual).
 5. Untuk rilis: naikkan `version` di `plugins/pandawa-apexlang/.claude-plugin/plugin.json`, tambahkan entri di [CHANGELOG.md](CHANGELOG.md) dengan bukti, dan perbarui `docs/wiki/Riwayat-Versi.md`.
 
+## Upgrade SQLcl di CI
+
+CI memakai SQLcl versi tetap (`SQLCL_VERSION` dan `SQLCL_SHA256` di bagian `env` paling atas `.github/workflows/ci.yml`), bukan `sqlcl-latest.zip`. Dengan begitu, kegagalan CI selalu berasal dari perubahan di repo, bukan dari rilis baru Oracle.
+
+Untuk upgrade, buat PR tersendiri yang hanya berisi perubahan versi:
+
+1. Cari nomor build versi baru, misalnya dari output `sql -V` SQLcl terbaru (`Production Build: 26.x.y.zzz.nnnn`).
+2. Unduh dan hitung checksum:
+
+   ```bash
+   V=26.x.y.zzz.nnnn
+   curl -fsSL -o sqlcl.zip "https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-$V.zip"
+   sha256sum sqlcl.zip
+   ```
+
+3. Ganti `SQLCL_VERSION` dan `SQLCL_SHA256` di `ci.yml`.
+4. Push; CI harus hijau dengan output generate identik. Bila `apex validate` gagal, catat perbedaannya di `references/apexlang-gotchas.md` sebelum merge.
+5. Tambahkan entri CHANGELOG: versi lama → versi baru, beserta link run CI.
+
 ## Wiki
 
 Halaman wiki ada di `docs/wiki/` dan disalin ke GitHub Wiki oleh workflow **Sinkron Wiki** saat push ke `main`. Edit lewat PR; perubahan langsung di halaman wiki akan tertimpa.

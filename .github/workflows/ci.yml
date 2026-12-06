@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# SQLcl di-pin ke versi tertentu + SHA-256 (#16), supaya CI tidak berubah diam-diam saat Oracle
+# merilis versi baru. Cara upgrade: lihat CONTRIBUTING.md bagian "Upgrade SQLcl di CI".
+env:
+  SQLCL_VERSION: 26.3.1.301.1413
+  SQLCL_SHA256: f3f188ae06f17eb181f77ae0be54f2ae8c165e52056a7cb7401a974cace9e5f2
+
 jobs:
   specs:
     runs-on: ubuntu-latest
@@ -35,7 +41,6 @@ jobs:
       matrix:
         dir: ${{ fromJson(needs.specs.outputs.dirs) }}
     env:
-      SQLCL_URL: https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-latest.zip
       SQLCL_BIN: /opt/sqlcl/bin/sql
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -63,7 +68,8 @@ jobs:
 
       - name: Install SQLcl
         run: |
-          curl -fsSL -o /tmp/sqlcl.zip "$SQLCL_URL"
+          curl -fsSL -o /tmp/sqlcl.zip "https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-${SQLCL_VERSION}.zip"
+          echo "${SQLCL_SHA256}  /tmp/sqlcl.zip" | sha256sum -c -
           sudo unzip -q /tmp/sqlcl.zip -d /opt
           "$SQLCL_BIN" -V
 
@@ -103,7 +109,6 @@ jobs:
           --health-timeout 5s
           --health-retries 30
     env:
-      SQLCL_URL: https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-latest.zip
       SQLCL_BIN: /opt/sqlcl/bin/sql
       DB_CONN: apx/ci_AppPassword1@localhost:1521/FREEPDB1
     steps:
@@ -117,8 +122,10 @@ jobs:
       - run: pip install pyyaml
       - name: Install SQLcl
         run: |
-          curl -fsSL -o /tmp/sqlcl.zip "$SQLCL_URL"
+          curl -fsSL -o /tmp/sqlcl.zip "https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-${SQLCL_VERSION}.zip"
+          echo "${SQLCL_SHA256}  /tmp/sqlcl.zip" | sha256sum -c -
           sudo unzip -q /tmp/sqlcl.zip -d /opt
+          "$SQLCL_BIN" -V
       - name: Install schema + test (Oracle Free)
         run: tests/db/run.sh "${{ matrix.dir }}"
 
