@@ -336,9 +336,11 @@ create or replace package body apx_demo_approval_pkg as
    function bypass return boolean
    is
    begin
-      return g_bypass
-         and g_bypass_txn is not null
-         and g_bypass_txn = dbms_transaction.local_transaction_id;
+      -- nvl: tanpa transaksi aktif local_transaction_id NULL; hasil NULL akan
+      -- membuat "if not bypass" di trigger ikut lolos, jadi harus FALSE.
+      return nvl(g_bypass
+                 and g_bypass_txn = dbms_transaction.local_transaction_id
+                ,false);
    end bypass;
 
    procedure set_bypass (
