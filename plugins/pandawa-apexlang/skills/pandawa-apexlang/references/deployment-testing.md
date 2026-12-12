@@ -4,7 +4,7 @@
 
 | Workflow | Trigger | Isi |
 | --- | --- | --- |
-| `ci.yml` | push/PR | Untuk setiap `app.yaml` (root dan `examples/*`): generate → pastikan output sudah di-commit → SQLcl `apex validate` (tanpa DB) → artifact zip. **database-test**: container `gvenzl/oracle-free` → `database/install.sql` → compile schema, gagal bila ada objek INVALID → `tests/db/test_*.sql`. **skill**: `.claude/skills/pandawa-apexlang` sinkron dengan plugin, artifact zip skill |
+| `ci.yml` | push/PR | Untuk setiap `app.yaml` (root dan `examples/*`): generate → pastikan output sudah di-commit → SQLcl `apex validate` (tanpa DB) → artifact zip. **database-test**: container `gvenzl/oracle-free` → `database/install.sql` → compile schema, gagal bila ada objek INVALID → `tests/db/test_*.sql` → uji `database/upgrade_code.sql` (dua kali: di atas kode terpasang, lalu setelah package, trigger dan view di-drop), gagal bila jumlah baris atau isi tabel `APX_<APP>_*` berubah atau ada objek INVALID → `tests/db/test_*.sql` sekali lagi. **skill**: `.claude/skills/pandawa-apexlang` sinkron dengan plugin, artifact zip skill |
 | `e2e-playwright.yml` | manual | Playwright ke aplikasi di oracleapex.com: regression side menu (HP/desktop) dan smoke test semua halaman di `tests/e2e/pages.json` |
 
 Secret untuk E2E: `APEX_APP_URL` (mis. `https://oracleapex.com/ords/r/<ws>/<alias>`), `APEX_USERNAME`, `APEX_PASSWORD`. Gunakan akun khusus test, mis. `<APP>_E2E`. Beri role yang cukup agar semua halaman di smoke test terbuka. Halaman list default memakai `app-users` = minimal 1 role.
@@ -27,8 +27,9 @@ Tanpa secret ini test akses per role di-skip (workflow memberi warning). Test fu
 
 1. **Database:** SQL Workshop → SQL Scripts → Upload `database/install.sql` → Run, pastikan 0 error.
    Instal ulang dari nol: jalankan dulu `database/generated/99_deinstall.sql`, yang menghapus semua objek `APX_<APP>_*`.
+   **Upgrade aplikasi yang sudah terisi data:** jangan jalankan `install.sql` lagi. Jalankan `database/upgrade_code.sql`: script ini memasang ulang package, trigger dan view (`03`, `04`, `05` ditambah `custom_sql` yang hanya berisi kode), lalu compile ulang objek `APX_<APP>_*` dan gagal bila masih ada yang INVALID. Tidak ada `create table`, `insert`, `update`, `delete`, `merge` atau `commit`, jadi data tidak tersentuh dan script aman dijalankan ulang. Perubahan struktur tabel, config seed dan `seed_sql` tidak termasuk; buat script migrasi sendiri untuk itu. Pesan `OK: upgrade kode selesai` di akhir menandakan berhasil.
 2. **Aplikasi:** App Builder → Import → `dist/<alias>-apexlang.zip` (dari generate lokal atau artifact CI `apexlang-root`). Upload apa adanya, jangan diekstrak.
-   - Upgrade: pilih **Replace Existing Application**.
+   - Upgrade: pilih **Replace Existing Application**, setelah `upgrade_code.sql` di langkah 1.
    - Bila muncul error ORDS, lihat gotcha I1.
    - Zip memakai `deployments/default.json`: debug mati dan Session State Protection aktif. Aplikasi yang dulu di-import dengan generator ≤ 1.6.0 masih debug menyala sampai di-import ulang.
    - Butuh debug di workspace pengembangan? Import lewat SQLcl dengan `deployments/dev.json` (tidak ikut zip):

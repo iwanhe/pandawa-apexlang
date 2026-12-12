@@ -1,4 +1,6 @@
 """Generate database scripts from an app spec (Pandawa naming: APX_<APP>_*)."""
+import re
+
 import core_sql
 
 AUDIT_COLS = ["created_by", "created_on", "updated_by", "updated_on"]
@@ -409,3 +411,165 @@ def install_script(app, files, read_rel):
     for f in app.seed_sql:
         parts.append("\n-- >>> %s\n%s" % (f, read_rel(f)))
     return "".join(parts)
+
+
+# --- upgrade_code.sql (T3): pasang ulang kode tanpa menyentuh tabel dan data -----------------------
+
+_CODE_UNIT = re.compile(r"create\s+or\s+replace\s+(?:(?:editionable|noneditionable)\s+)?"
+                        r"(package\s+body|package|trigger|function|procedure)\s+(\w+)", re.I)
+_CODE_VIEW = re.compile(r"create\s+or\s+replace\s+(?:(?:no\s+)?force\s+)?(?:(?:editionable|noneditionable)\s+)?"
+                        r"view\s+(\w+)", re.I)
+_SQLPLUS = re.compile(r"(prompt|rem|remark)\b", re.I)
+UPGRADE_FILES = ["03_core_packages.sql", "04_triggers.sql", "05_views.sql"]
+
+
+def code_objects(sql):
+    """Objek kode yang dibuat script, [(TYPE, NAME)], atau None bila script berisi statement lain.
+
+    Diizinkan: create or replace package / package body / trigger / function / procedure
+    (sampai baris '/'), create or replace view (sampai ';' atau '/'), komentar, prompt.
+    Apa pun selain itu (create/alter/drop table, insert, merge, update, delete, commit, blok
+    anonim, type) membuat file dianggap menyentuh tabel atau data -> None.
+    """
+    objs = []
+    mode = None   # None | "unit" (PL/SQL, sampai '/') | "view" (sampai ';' atau '/') | "comment"
+    for raw in sql.splitlines():
+        line = raw.strip()
+        if mode == "comment":
+            if "*/" in line:
+                mode = None
+            continue
+        if mode == "unit":
+            if line == "/":
+                mode = None
+            continue
+        if mode == "view":
+            if line == "/" or line.endswith(";"):
+                mode = None
+            continue
+        if not line or line == "/" or line.startswith("--"):
+            continue
+        if line.startswith("/*"):
+            if "*/" not in line:
+                mode = "comment"
+            continue
+        if _SQLPLUS.match(line):
+            continue
+        m = _CODE_UNIT.match(line)
+        if m:
+            objs.append((re.sub(r"\s+", " ", m.group(1)).upper(), m.group(2).upper()))
+            mode = "unit"
+            continue
+        m = _CODE_VIEW.match(line)
+        if m:
+            objs.append(("VIEW", m.group(1).upper()))
+            mode = None if line.endswith(";") else "view"
+            continue
+        return None
+    return objs
+
+
+def _tables(files):
+    names = []
+    for name in ["01_core_tables.sql", "02_entity_tables.sql"]:
+        names += [t.upper() for t in re.findall(r"^create table (\w+)", files[name], re.M | re.I)]
+    return names
+
+
+def upgrade_script(app, files, read_rel):
+    """Upgrade kode saja (T3): package, trigger, view generated + custom_sql yang hanya berisi kode.
+
+    Tidak ada DDL tabel dan tidak ada DML, jadi aman dijalankan ulang di aplikasi yang sudah berisi data.
+    Return (isi_script, [custom_sql yang dilewati]).
+    """
+    for name in UPGRADE_FILES:
+        if code_objects(files[name]) is None:
+            raise RuntimeError("generated/%s berisi statement selain kode; tidak boleh masuk upgrade_code.sql" % name)
+    custom, skipped = [], []
+    for f in app.custom_sql:
+        (custom if code_objects(read_rel(f)) is not None else skipped).append(f)
+
+    p = app.prefix.upper()
+    like = p.replace("_", "\\_") + "\\_%"
+    tables = _tables(files)
+    head = [
+        "-- %s - upgrade kode saja (GENERATED). Jalankan di SQL Workshop > SQL Scripts atau SQLcl." % app.name,
+        "--",
+        "-- Untuk aplikasi yang SUDAH terpasang lewat install.sql: memasang ulang package, trigger dan view",
+        "-- (generated 03, 04, 05) dan custom_sql yang hanya berisi kode. Tabel dan data tidak disentuh:",
+        "-- tidak ada create/alter/drop table, tidak ada insert/update/delete/merge, tidak ada commit.",
+        "-- Aman dijalankan ulang. Instalasi baru tetap memakai install.sql.",
+        "--",
+        "-- Tidak termasuk: perubahan struktur tabel (kolom baru, constraint), config seed (role, jenis",
+        "-- dokumen) dan seed_sql. Perubahan itu butuh script migrasi tersendiri.",
+    ]
+    if skipped:
+        head.append("-- custom_sql dilewati karena berisi DDL tabel atau data: %s" % ", ".join(skipped))
+    parts = ["\n".join(head) + "\n"]
+    parts.append("""
+-- >>> cek prasyarat: tabel aplikasi sudah ada
+declare
+   l_missing varchar2(4000);
+begin
+   for r in (select column_value as table_name
+               from table(sys.odcivarchar2list(%(tables)s))
+              where column_value not in (select table_name from user_tables))
+   loop
+      l_missing := l_missing || ' ' || r.table_name;
+   end loop;
+   if l_missing is not null then
+      raise_application_error(-20190, 'Tabel belum ada:' || l_missing
+         || '. upgrade_code.sql hanya untuk aplikasi yang sudah terpasang; instalasi baru pakai install.sql.');
+   end if;
+end;
+/
+""" % {"tables": "\n                                           ,".join(q(t) for t in tables)})
+    for name in UPGRADE_FILES:
+        parts.append("\n-- >>> generated/%s\n%s" % (name, files[name]))
+    for f in custom:
+        parts.append("\n-- >>> %s\n%s" % (f, read_rel(f)))
+    parts.append("""
+-- >>> compile ulang dan cek objek INVALID (%(p)s_*)
+declare
+   e_compile_error exception;
+   pragma exception_init(e_compile_error, -24344);
+   l_invalid varchar2(4000);
+begin
+   -- dua putaran: objek yang bergantung pada objek lain ikut valid setelah induknya
+   for i in 1 .. 2
+   loop
+      for r in (select object_name
+                      ,object_type
+                  from user_objects
+                 where status = 'INVALID'
+                   and object_name like '%(like)s' escape '\\'
+                   and object_type in ('PACKAGE', 'PACKAGE BODY', 'TRIGGER', 'VIEW', 'FUNCTION', 'PROCEDURE')
+                 order by case object_type when 'PACKAGE' then 1 when 'VIEW' then 2 when 'PACKAGE BODY' then 4 when 'TRIGGER' then 5 else 3 end
+                         ,object_name)
+      loop
+         begin
+            execute immediate
+               case r.object_type
+                  when 'PACKAGE BODY' then 'alter package ' || dbms_assert.enquote_name(r.object_name, false) || ' compile body'
+                  else 'alter ' || lower(r.object_type) || ' ' || dbms_assert.enquote_name(r.object_name, false) || ' compile'
+               end;
+         exception
+            when e_compile_error then
+               null; -- objek tetap INVALID dan dilaporkan di bawah
+         end;
+      end loop;
+   end loop;
+
+   select listagg(object_type || ' ' || object_name, ', ' on overflow truncate) within group (order by object_name)
+     into l_invalid
+     from user_objects
+    where status = 'INVALID'
+      and object_name like '%(like)s' escape '\\';
+   if l_invalid is not null then
+      raise_application_error(-20191, 'Objek INVALID setelah upgrade: ' || l_invalid || '. Lihat user_errors.');
+   end if;
+   dbms_output.put_line('OK: upgrade kode selesai, semua objek %(p)s_* VALID.');
+end;
+/
+""" % {"p": p, "like": like})
+    return "".join(parts), skipped

@@ -225,7 +225,7 @@ Daftar file relatif ke folder `app.yaml`. Urutan di `database/install.sql`:
 3. config seed (role, doc types)
 4. `seed_sql`
 
-Custom SQL boleh membuat view/package/trigger tambahan dengan prefix yang sama. Untuk trigger tambahan pada tabel generated, gunakan `follows apx_<app>_<tabel>_trg`.
+Custom SQL boleh membuat view/package/trigger tambahan dengan prefix yang sama. File `custom_sql` yang hanya berisi `create or replace` package, trigger, function, procedure atau view (plus komentar) ikut juga ke `database/upgrade_code.sql`. File yang berisi DDL tabel, DML, `commit` atau blok anonim dilewati dan disebut di header script itu, jadi pisahkan kode dari data dalam file berbeda. Untuk trigger tambahan pada tabel generated, gunakan `follows apx_<app>_<tabel>_trg`.
 
 ## Halaman yang selalu dibuat
 

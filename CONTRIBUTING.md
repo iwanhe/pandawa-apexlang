@@ -13,7 +13,7 @@ SQLCL_BIN=~/sqlcl/bin/sql scripts/doctor.sh --deep   # + generate ulang dan apex
 ## Aturan
 
 1. **Ubah toolkit hanya di `plugins/pandawa-apexlang/skills/pandawa-apexlang/`.** Lalu `scripts/sync-skill.sh` (CI menolak salinan `.claude/skills/` yang tidak sinkron).
-2. **Jangan edit file generated** (`apex/<alias>/`, `database/generated/`, `database/install.sql`, `database/admin/*_users.sql`, `tests/e2e/pages.json`, `docs/traceability.md`). Ubah generator atau spec, lalu `scripts/generate.sh` untuk `app.yaml` dan `examples/*/app.yaml`, dan commit seluruh output.
+2. **Jangan edit file generated** (`apex/<alias>/`, `database/generated/`, `database/install.sql`, `database/upgrade_code.sql`, `database/admin/*_users.sql`, `tests/e2e/pages.json`, `docs/traceability.md`). Ubah generator atau spec, lalu `scripts/generate.sh` untuk `app.yaml` dan `examples/*/app.yaml`, dan commit seluruh output.
 3. **Setiap fitur generator** butuh: contoh di DEMO atau MBMS, dokumentasi di `references/app-spec.md`, dan gotcha baru di `references/apexlang-gotchas.md` bila ada pelajaran sintaks/runtime.
 4. **Bukti, bukan klaim.**
    - "Lolos validasi" hanya setelah CI (`apex validate` + database-test) hijau.

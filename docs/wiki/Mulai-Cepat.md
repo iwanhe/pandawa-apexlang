@@ -31,7 +31,7 @@ CI menjalankan `apex validate` dan test database di Oracle Free. Jangan klaim "l
 
 ## 4. Deploy ke oracleapex.com
 
-1. SQL Workshop → SQL Scripts → jalankan `database/install.sql`.
+1. SQL Workshop → SQL Scripts → jalankan `database/install.sql`. Upgrade aplikasi yang sudah berisi data: jalankan `database/upgrade_code.sql` saja.
 2. App Builder → Import → `dist/<alias>-apexlang.zip` (artifact CI atau hasil generate lokal).
 3. Salin `database/admin/create_users.sql`, isi `c_password` (password bersama, **jangan di-commit**) dan `c_extra_admin`, lalu jalankan.
 4. Login dengan user demo dan jalankan skenario simulasi di FRS.

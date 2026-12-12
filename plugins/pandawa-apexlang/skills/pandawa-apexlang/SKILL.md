@@ -22,7 +22,7 @@ Untuk proyek baru, sarankan repo dari template `https://github.com/iwanhe/pandaw
    | 3 Spec | `app.yaml`; pola halaman dari `references/page-patterns.md`; `SARAN:` ditindaklanjuti |
    | 4 Logic custom | `database/custom/`, `database/seed/`, `tests/db/test_*.sql` |
    | 5 Generate & CI | Output generate di-commit; CI hijau |
-   | 6 Deploy sandbox | `install.sql` → import zip → `create_users.sql` |
+   | 6 Deploy sandbox | `install.sql` (upgrade: `upgrade_code.sql`) → import zip → `create_users.sql` |
    | 7 Simulasi & E2E | Skenario per role; E2E hijau |
    | 8 Dokumentasi | README aplikasi, `docs/04-acceptance.md` |
 
@@ -32,7 +32,7 @@ Untuk proyek baru, sarankan repo dari template `https://github.com/iwanhe/pandaw
 
 ## Aturan wajib
 
-1. **Jangan edit file generated:** `apex/<alias>/`, `database/generated/`, `database/install.sql`, `database/admin/*_users.sql`, `tests/e2e/pages.json`, `docs/traceability.md`. Ubah `app.yaml`, `database/custom/`, atau `apex-custom/`, lalu `scripts/generate.sh`. Setelah aplikasi diubah lewat Page Designer, export APEXlang menjadi sumber kebenaran halaman itu; catat di README.
+1. **Jangan edit file generated:** `apex/<alias>/`, `database/generated/`, `database/install.sql`, `database/upgrade_code.sql`, `database/admin/*_users.sql`, `tests/e2e/pages.json`, `docs/traceability.md`. Ubah `app.yaml`, `database/custom/`, atau `apex-custom/`, lalu `scripts/generate.sh`. Setelah aplikasi diubah lewat Page Designer, export APEXlang menjadi sumber kebenaran halaman itu; catat di README.
 2. **Standar Pandawa** (`references/pandawa-standards.md`): objek `APX_<APP>_*` (`_PKG`, `_V`, `_TRG`, `_U1`, `_N1`); lowercase, indentasi 3 spasi, koma di depan, `package_version`, JavaDoc, header script. Halaman 100 home, 200 master, 300 transaksi, 400 laporan, 500 admin; setiap halaman punya alias dan authorization scheme.
 3. **MVC.** Region membaca view; logic dan validasi berat di package; inline SQL halaman hanya untuk LOV sederhana.
 4. **Approval** selalu lewat `APX_<APP>_APPROVAL_PKG` (maker-checker, level 2 berdasarkan limit, `document.validate`). Status dokumen tidak diubah dengan update langsung.

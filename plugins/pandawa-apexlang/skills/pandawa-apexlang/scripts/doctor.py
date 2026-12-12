@@ -223,7 +223,7 @@ def deep(spec, root, sqlcl):
         if rc != 0:
             add(FAIL, "Generate (deep)", out.strip().splitlines()[-1] if out.strip() else "gagal", required=True)
             return
-        targets = ["database/generated", "database/install.sql", "database/admin", "tests/e2e/pages.json", "docs/traceability.md"]
+        targets = ["database/generated", "database/install.sql", "database/upgrade_code.sql", "database/admin", "tests/e2e/pages.json", "docs/traceability.md"]
         app_dirs = [d for d in os.listdir(os.path.join(work, "apex"))] if os.path.isdir(os.path.join(work, "apex")) else []
         targets += ["apex/" + d for d in app_dirs]
         changed = []

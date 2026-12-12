@@ -5,7 +5,9 @@
 
 Output (relatif terhadap folder app.yaml):
     database/generated/*.sql        DDL, core packages, trigger, view, config seed, deinstall
-    database/install.sql            gabungan generated + custom_sql + config + seed_sql
+    database/install.sql            gabungan generated + custom_sql + config + seed_sql (instalasi baru)
+    database/upgrade_code.sql       package, trigger, view + custom_sql berisi kode saja (aplikasi terpasang,
+                                    tanpa menyentuh tabel dan data)
     database/admin/create_users.sql akun workspace + role (dari users: di app.yaml)
     database/admin/remove_users.sql
     apex/<alias>/                   source APEXlang (APEX 26.2)
@@ -167,6 +169,8 @@ def main():
     for name, content in files.items():
         write(os.path.join(gdir, name), content)
     write(os.path.join(root, "database", "install.sql"), gen_sql.install_script(app, files, read_rel))
+    upgrade, upgrade_skipped = gen_sql.upgrade_script(app, files, read_rel)
+    write(os.path.join(root, "database", "upgrade_code.sql"), upgrade)
     write(os.path.join(root, "database", "admin", "create_users.sql"), gen_sql.users_script(app))
     write(os.path.join(root, "database", "admin", "remove_users.sql"), gen_sql.remove_users_script(app))
 
@@ -190,7 +194,9 @@ def main():
     n_pages = len([f for f in ctx.files if f.startswith("pages/")]) + 2  # + global page & login
     print("OK  %s (%s): %d entitas, %d dokumen, %d laporan, %d halaman"
           % (app.name, app.code, len(app.entities), len(app.documents), len(app.reports), n_pages))
-    print("    database/install.sql, database/admin/create_users.sql")
+    print("    database/install.sql, database/upgrade_code.sql, database/admin/create_users.sql")
+    if upgrade_skipped:
+        print("    upgrade_code.sql tanpa custom_sql berisi DDL tabel/data: %s" % ", ".join(upgrade_skipped))
     if tr:
         print("    docs/traceability.md (%s)" % tr.split("\n")[4].replace("Ringkasan: ", ""))
     print("    %s" % os.path.relpath(out, root))
