@@ -22,6 +22,7 @@ Tanpa secret ini test akses per role di-skip (workflow memberi warning). Test fu
 | `nav-menu.spec.ts` | Side menu di HP (regression UT 26.2.1) | `APEX_USERNAME` |
 | `roles.spec.ts` | Matriks akses per role (halaman + tombol Create) | user demo + `APEX_ROLE_PASSWORD` |
 | `features.spec.ts` | Fungsi spesifik aplikasi (DEMO: validasi, LOV aktif, facet, master-detail) | `APEX_USERNAME` |
+| `config.spec.ts` | Konfigurasi aman dari `deployments/default.json`: `debug=YES` di URL diabaikan, Home menolak argumen URL tanpa checksum (Session State Protection), link Edit di report tetap membuka form. Gagal bila zip yang terpasang dari generator ≤ 1.6.0 | `APEX_USERNAME` |
 
 ## 2. Deploy ke oracleapex.com
 

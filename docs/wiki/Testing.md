@@ -15,6 +15,7 @@
 | `nav-menu.spec.ts` | side menu di HP tetap terbuka (regression Universal Theme 26.2.1) | `APEX_USERNAME` |
 | `roles.spec.ts` | matriks akses per role: setiap halaman terbuka atau "Akses ditolak" sesuai skema, tombol Create sesuai role | user demo + `APEX_ROLE_PASSWORD` |
 | `features.spec.ts` | fungsi spesifik aplikasi (contoh DEMO: validasi, LOV aktif, facet, master-detail) | `APEX_USERNAME` |
+| `config.spec.ts` | konfigurasi aman: `debug=YES` di URL diabaikan, Home menolak argumen URL tanpa checksum (Session State Protection), link Edit di report tetap membuka form | `APEX_USERNAME` |
 
 Secret (Settings → Secrets and variables → Actions):
 
