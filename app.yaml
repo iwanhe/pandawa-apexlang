@@ -16,6 +16,11 @@ app:
   description: Contoh aplikasi dari template pandawa-apexlang. Data dummy.
   frs: docs/02-frs.md            # sumber REQ-ID (default); traceability -> docs/traceability.md
   req: [REQ-3.1, REQ-3.4, REQ-7.4, REQ-7.5]   # security core, nav-fix HP, semua halaman
+  # Opsional (lihat app-spec.md):
+  # version: "1.0.0"              # versi aplikasi, string berkutip (default Release 1.0)
+  # id: 101                       # kunci ID aplikasi di deployments/*.json
+  # session: {max_hours: 8, idle_hours: 1}   # default 8 / 8 jam
+  # language: id                  # primaryLanguage; ikut mengubah format tanggal dan angka
 
 roles:                           # ADMIN otomatis ditambahkan
   REQUESTER: Requester

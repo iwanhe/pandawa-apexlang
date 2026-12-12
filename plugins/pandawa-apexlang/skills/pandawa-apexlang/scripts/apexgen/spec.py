@@ -303,6 +303,56 @@ class Report:
                                  "type": c.get("type", "text")})
 
 
+def app_version(v):
+    """Versi aplikasi (Shared Components > Application Definition > Version). Wajib string YAML."""
+    if not isinstance(v, str) or not v.strip() or "\n" in v or len(v) > 255:
+        _err("app.version must be a quoted YAML string up to 255 chars, e.g. version: \"1.0.0\" "
+             "(got %r; YAML reads 1.10 as the number 1.1)" % (v,))
+    return v.strip()
+
+
+def app_id(v):
+    """ID aplikasi APEX (opsional). Dikunci di deployments/*.json supaya import selalu ke ID yang sama."""
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, int) or not 100 <= v <= 2147483647 or 3000 <= v <= 8999:
+        _err("app.id must be an integer 100-2147483647 outside 3000-8999 (reserved by APEX), got %r" % (v,))
+    return v
+
+
+def _hours(v, what):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")):
+        _err("app.session.%s must be a number of hours, got %r" % (what, v))
+    secs = int(round(v * 3600))
+    if not 300 <= secs <= 7 * 24 * 3600:
+        _err("app.session.%s must be between 5 minutes (0.0833) and 168 hours, got %r" % (what, v))
+    return secs
+
+
+def session_limits(raw):
+    """sessionManagement: (maxSessionLength, maxSessionIdleTime) dalam detik. Default 8 jam / 8 jam (starter app Oracle)."""
+    raw = raw or {}
+    if not isinstance(raw, dict):
+        _err("app.session must be a mapping, e.g. session: {max_hours: 8, idle_hours: 1}")
+    unknown = set(raw) - {"max_hours", "idle_hours"}
+    if unknown:
+        _err("app.session: unknown key(s) %s (allowed: max_hours, idle_hours)" % ", ".join(sorted(unknown)))
+    mx = _hours(raw.get("max_hours", 8), "max_hours")
+    idle = _hours(raw.get("idle_hours", 8), "idle_hours")
+    if idle > mx:
+        _err("app.session.idle_hours (%s) must not exceed max_hours (%s)" % (raw.get("idle_hours"), raw.get("max_hours", 8)))
+    return mx, idle
+
+
+def language(v):
+    """globalization.primaryLanguage (opsional). Tidak diisi = default APEX (en)."""
+    if v is None:
+        return None
+    if not isinstance(v, str) or not re.match(r"^[a-z]{2,3}(-[a-z]{2,5})?$", v):
+        _err("app.language must be an APEX language code such as id, en, en-us, got %r" % (v,))
+    return v
+
+
 class App:
     def __init__(self, raw, base_dir):
         a = raw.get("app") or _err("app: section required")
@@ -318,6 +368,10 @@ class App:
         self.description = a.get("description", self.name)
         self.nav_fix = a.get("nav_fix", True)
         self.advice_on = a.get("advice", True)              # SARAN pola halaman saat generate
+        self.version = app_version(a.get("version", "Release 1.0"))
+        self.app_id = app_id(a.get("id"))
+        self.session_max, self.session_idle = session_limits(a.get("session"))
+        self.language = language(a.get("language"))
         self.req = reqs(a, "app")
         self.frs_path = os.path.join(base_dir, a.get("frs", "docs/02-frs.md"))
         self.base_dir = base_dir

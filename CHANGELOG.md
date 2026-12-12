@@ -22,6 +22,13 @@ Proyek yang dibuat dari versi lama: ambil skill terbaru, jalankan `scripts/gener
 
   Bukti: CI pada PR ini. Sesi APEX di test adalah simulasi (context tiruan); uji di aplikasi yang berjalan digabung ke gate E2E 1.7.0.
 
+- **Konfigurasi aman (T4, T5 sebagian).** `deployments/default.json` hasil generate kini menulis `debugging: false` (sebelumnya `true`, sehingga semua aplikasi turunan ter-deploy dengan debug menyala) dan menyalakan Session State Protection. File baru `deployments/dev.json` menyalakan debug untuk import lewat SQLcl di workspace pengembangan; file ini tidak ikut `dist/<alias>-apexlang.zip`. `application.apx` kini mengisi `version`, `security` (`deepLinking: true`, `embedInFrames: allowSameOrigin`) dan `sessionManagement` (default 8 jam panjang sesi dan 8 jam idle, seperti starter app Oracle 26.2).
+- Key `app.yaml` baru, semuanya opsional: `version` (string, default `Release 1.0`), `id` (mengunci ID aplikasi di `deployments/*.json`), `session: {max_hours, idle_hours}`, dan `language` (`globalization.primaryLanguage`, default tidak diisi). Nilai yang salah ditolak dengan `SPEC ERROR` sebelum file ditulis. DEMO dan MBMS tidak mengubah spec, jadi diff output hanya di `application.apx` dan `deployments/`. Error handling function (T5) menyusul di PR terpisah.
+
+  Dampak ke proyek turunan: ambil skill terbaru, `scripts/generate.sh`, commit output, lalu import ulang zip dengan **Replace Existing Application**. Tidak ada perubahan database. Setelah import, debug mati, dan sesi berakhir setelah 8 jam atau 8 jam idle kecuali `session` diatur. Checksum salt Session State Protection sengaja tidak ditulis ke repo, jadi APEX membuat salt sendiri dan URL dengan checksum lama (bookmark) bisa perlu dibuka ulang dari menu.
+
+  Bukti: `apex validate` lokal (SQLcl 26.3.1.301.1413) lolos untuk DEMO, MBMS, dan DEMO dengan semua key baru terisi; CI pada PR ini. `apex validate` tidak membaca `deployments/*.json`, jadi efek debug dan Session State Protection baru terbukti setelah import di sandbox (gate E2E 1.7.0).
+
 - CI: SQLcl di-pin ke `26.3.1.301.1413` (versi run CI hijau terakhir, [46665520107](https://github.com/iwanhe/pandawa-apexlang/actions/runs/46665520107)) dengan verifikasi SHA-256, menggantikan `sqlcl-latest.zip` (#16). Job database-test kini juga mencetak `sql -V`. Cara upgrade di CONTRIBUTING.
 
 - Lisensi Apache-2.0 untuk toolkit: `LICENSE` dan `NOTICE` di root, salinannya di `plugins/pandawa-apexlang/` dan `LICENSE.txt` di folder skill; field `license` di `plugin.json`; bagian Lisensi di README. Materi Oracle tetap UPL 1.0 dan didaftar di `NOTICE`.

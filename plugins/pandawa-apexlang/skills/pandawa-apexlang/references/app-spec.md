@@ -17,6 +17,16 @@ Contoh lengkap ada di `app.yaml` pada template repo (aplikasi DEMO Permintaan Ba
 | `advice` | | `true` | Cetak `SARAN:` pola halaman saat generate (lihat `page-patterns.md` §8) |
 | `frs` | | `docs/02-frs.md` | FRS sumber REQ-ID (lihat **Traceability requirement**) |
 | `req` | | | REQ-ID yang direalisasikan di level aplikasi (security core, navigasi, dll.) |
+| `version` | | `Release 1.0` | Versi aplikasi di `application.apx`. Tulis sebagai string berkutip, mis. `version: "1.2.0"` (YAML membaca `1.10` sebagai angka 1.1) |
+| `id` | | | ID aplikasi APEX (100–2147483647, di luar 3000–8999). Bila diisi, dikunci di `deployments/*.json` sehingga import selalu ke ID ini |
+| `session` | | `{max_hours: 8, idle_hours: 8}` | Batas sesi: `max_hours` = panjang sesi maksimum, `idle_hours` = waktu idle maksimum (jam, boleh desimal, 5 menit–168 jam, `idle_hours` ≤ `max_hours`). Default mengikuti starter app Oracle |
+| `language` | | (default APEX, `en`) | `globalization.primaryLanguage`, mis. `id`. Ikut mengubah NLS sesi APEX (nama bulan, pemisah desimal `,`), jadi uji format tanggal dan angka sebelum mengaktifkannya |
+
+Konfigurasi aman yang selalu ditulis generator (tidak perlu di `app.yaml`):
+
+- `application.apx`: `security` (`deepLinking: true`, `embedInFrames: allowSameOrigin`) dan `sessionManagement` dari `session`.
+- `deployments/default.json` (dipakai saat import zip): `debugging: false` dan Session State Protection aktif. Zip `dist/<alias>-apexlang.zip` hanya membawa file ini.
+- `deployments/dev.json`: sama, tetapi debug menyala. Hanya untuk import lewat SQLcl ke workspace pengembangan (lihat `deployment-testing.md`).
 
 ## `roles`
 

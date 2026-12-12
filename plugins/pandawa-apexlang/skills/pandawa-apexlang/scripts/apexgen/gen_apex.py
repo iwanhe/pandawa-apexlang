@@ -1113,6 +1113,7 @@ def breadcrumbs(app):
 def application(app):
     return Comp("app", app.alias,
                 ("name", app.name),
+                ("version", app.version),
                 ("logo", G(("type", "text"), ("text", app.logo))),
                 ("navigation", G(("homeUrl", O(("page", 100))), ("loginUrl", O(("page", "LOGIN"))))),
                 ("navigationMenu", G(("listTemplate", "@/side-navigation-menu"),
@@ -1124,6 +1125,10 @@ def application(app):
                 ("javaScript", G(("fileUrls", "#APP_FILES#js/nav-fix.js"))) if app.nav_fix else None,
                 ("authentication", G(("scheme", "@oracle-apex-accounts"))),
                 ("authorization", G(("scheme", "@app-users"))),
+                # T4/T5: konfigurasi aman, nilai mengikuti starter app Oracle 26.2. Debug ada di deployments/*.json.
+                ("security", G(("deepLinking", True), ("embedInFrames", "allowSameOrigin"))),
+                ("sessionManagement", G(("maxSessionLength", app.session_max), ("maxSessionIdleTime", app.session_idle))),
+                ("globalization", G(("primaryLanguage", app.language))) if app.language else None,
                 ("runtime", G(("allowFeedback", False))))
 
 
