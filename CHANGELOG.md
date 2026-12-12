@@ -14,6 +14,14 @@ Proyek yang dibuat dari versi lama: ambil skill terbaru, jalankan `scripts/gener
 
   Bukti: CI pada PR ini (database-test menjalankan test baru di Oracle Free). E2E di sandbox belum dijalankan.
 
+- **Keamanan (#12): bypass dan user test tidak lagi bisa terbawa ke request lain.** `set_bypass(true)` di `APX_<APP>_APPROVAL_PKG` kini hanya berlaku sampai commit atau rollback berikutnya. Transaksi berikutnya di sesi database yang sama (misalnya request APEX lain di sesi pool) selalu tanpa bypass, walau `set_bypass(false)` lupa dipanggil. Engine approval menyimpan dan mengembalikan status bypass sebelumnya. `set_bypass` masih publik dan baru akan dikeluarkan dari spec sebelum 2.0. Versi package `01.01.00`.
+- `set_test_user` di `APX_<APP>_SEC_PKG` diabaikan bila dipanggil dari sesi APEX, dan `app_user` di sesi APEX selalu `APP_USER`, jadi kode di halaman atau proses tidak bisa menyamar sebagai user lain (misalnya pengaju yang menyetujui dokumennya sendiri). Di luar APEX, unit test tetap bisa memakainya. Versi package `01.02.00`.
+- Test DB `tests/db/test_session_guard.sql` (DEMO, REQ-5.5 dan REQ-5.9) dan `examples/mbms/tests/db/test_mbms_session_guard.sql`. CI kini membuat context `APEX$SESSION` tiruan di Oracle Free (tanpa APEX) lewat `DB_SYS_CONN`, supaya test bisa mensimulasikan sesi APEX. Tanpa `DB_SYS_CONN`, atau di database yang sudah ada APEX-nya, bagian sesi APEX di-SKIP.
+
+  Dampak ke proyek turunan: ambil skill terbaru, `scripts/generate.sh`, lalu jalankan ulang `database/generated/03_core_packages.sql` di workspace. Seed yang memakai `set_bypass(true)` harus menyelesaikan insert dokumennya sebelum `commit`. Tidak ada perubahan halaman.
+
+  Bukti: CI pada PR ini. Sesi APEX di test adalah simulasi (context tiruan); uji di aplikasi yang berjalan digabung ke gate E2E 1.7.0.
+
 - CI: SQLcl di-pin ke `26.3.1.301.1413` (versi run CI hijau terakhir, [46665520107](https://github.com/iwanhe/pandawa-apexlang/actions/runs/46665520107)) dengan verifikasi SHA-256, menggantikan `sqlcl-latest.zip` (#16). Job database-test kini juga mencetak `sql -V`. Cara upgrade di CONTRIBUTING.
 
 - Lisensi Apache-2.0 untuk toolkit: `LICENSE` dan `NOTICE` di root, salinannya di `plugins/pandawa-apexlang/` dan `LICENSE.txt` di folder skill; field `license` di `plugin.json`; bagian Lisensi di README. Materi Oracle tetap UPL 1.0 dan didaftar di `NOTICE`.

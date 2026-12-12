@@ -16,11 +16,11 @@ View: `APX_<APP>_APPROVALS_V` (+ `can_act_yn`) dan `APX_<APP>_USER_ROLES_V`.
 
 | API | Fungsi |
 | --- | --- |
-| `app_user` | `APP_USER` (APEX) atau `SESSION_USER`, uppercase |
+| `app_user` | `APP_USER` (APEX) atau `SESSION_USER`, uppercase. Di sesi APEX selalu `APP_USER`, override test diabaikan (#12) |
 | `has_role(p_role [, p_username])` / `has_role_yn` | ADMIN lolos semua. User tanpa role → FALSE, juga sebelum ada ADMIN (fail-closed, sejak #11) |
 | `has_any_role([p_username])` | User terdaftar. Dipakai skema `app-users` |
 | `bootstrap_mode` | TRUE bila belum ada user ber-role ADMIN (setup belum selesai). Informasi saja, tidak memberi akses |
-| `set_test_user(p_username)` | **Hanya untuk unit test** di luar APEX |
+| `set_test_user(p_username)` | **Hanya untuk unit test** di luar APEX. Dipanggil dari sesi APEX (halaman, proses, SQL Workshop): diabaikan, tanpa error (#12) |
 
 ## `APX_<APP>_DOC_PKG`
 
@@ -35,7 +35,7 @@ View: `APX_<APP>_APPROVALS_V` (+ `can_act_yn`) dan `APX_<APP>_USER_ROLES_V`.
 | `reject(p_approval_id, p_note)` | Catatan wajib. Dokumen `REJECTED` dan bisa diedit/diajukan ulang |
 | `can_act_yn(p_approval_id)` | `Y` bila PENDING, bukan pengaju, dan punya role |
 | `doc_amount(p_doc_type, p_doc_id)` | Evaluasi `amount_expr` |
-| `bypass` / `set_bypass(bool)` | Trigger guard mengizinkan perubahan status saat TRUE. Hanya untuk engine & seed |
+| `bypass` / `set_bypass(bool)` | Trigger guard mengizinkan perubahan status saat TRUE. Hanya untuk engine & seed. Berlaku paling lama sampai commit/rollback berikutnya: transaksi berikutnya di sesi yang sama (mis. request APEX lain di sesi pool) selalu tanpa bypass (#12). `set_bypass` akan dikeluarkan dari spec publik sebelum 2.0 |
 
 Perubahan status dokumen dilakukan lewat dynamic SQL. Nama tabel dan kolom berasal dari `DOC_TYPES` dan divalidasi `dbms_assert`. `amount_expr` berasal dari generator (`app.yaml`), bukan input user, dan tidak bisa diedit di halaman admin.
 

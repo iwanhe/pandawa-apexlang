@@ -33,6 +33,7 @@ SQLCL_BIN=~/sqlcl/bin/sql scripts/doctor.sh --deep   # + generate ulang dan apex
    python3 scripts/check-links.py
    SQLCL_BIN=... scripts/validate.sh && SQLCL_BIN=... scripts/validate.sh examples/mbms/app.yaml
    DB_CONN=apx/pwd@localhost:1521/FREEPDB1 SQLCL_BIN=... tests/db/run.sh            # opsional, Oracle Free di Docker
+   # tambah DB_SYS_CONN=system/...@localhost:1521/FREEPDB1 agar test sesi APEX tidak SKIP (database tanpa APEX saja)
    ```
 
 3. Push; tunggu CI hijau. Bila perubahan menyentuh halaman atau test E2E, import zip ke workspace sandbox dan jalankan workflow **E2E Playwright** di branch itu.

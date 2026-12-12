@@ -4,6 +4,9 @@
 #   DB_CONN="apx/password@localhost:1521/FREEPDB1" SQLCL_BIN=/opt/sqlcl/bin/sql tests/db/run.sh [folder-proyek]
 # folder-proyek = folder berisi app.yaml (default: root repo). Test: <folder>/tests/db/test_*.sql
 # Gagal (exit != 0) bila ada error SQL, objek INVALID, atau test yang raise error.
+# Opsional DB_SYS_CONN="system/password@localhost:1521/FREEPDB1": di database TANPA APEX,
+# buat context APEX$SESSION tiruan supaya test bisa mensimulasikan sesi APEX (#12).
+# Database yang sudah ada APEX-nya tidak disentuh; test sesi APEX lalu dilewati (SKIP).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 cd "${1:-.}"
@@ -21,6 +24,46 @@ whenever sqlerror exit failure rollback
 exit
 SQLEOF
 }
+
+if [ -n "${DB_SYS_CONN:-}" ]; then
+  APP_SCHEMA="$(printf '%s' "${DB_CONN%%/*}" | tr '[:lower:]' '[:upper:]')"
+  echo "==> simulasi sesi APEX (context APEX\$SESSION -> ${APP_SCHEMA}.APX_TEST_APEX_SESSION)"
+  "$SQL" -S "$DB_SYS_CONN" <<SQLEOF
+set define off
+set serveroutput on
+whenever sqlerror exit failure rollback
+declare
+   l_apex    number;
+   l_schema  varchar2(128);
+   l_package varchar2(128);
+begin
+   select count(*) into l_apex from dba_registry where comp_id = 'APEX';
+   if l_apex > 0 then
+      dbms_output.put_line('APEX terpasang: context APEX\$SESSION milik APEX, simulasi dilewati.');
+      return;
+   end if;
+   begin
+      select schema, package
+        into l_schema, l_package
+        from dba_context
+       where namespace = 'APEX\$SESSION';
+   exception
+      when no_data_found then
+         null;
+   end;
+   if l_schema is null then
+      execute immediate 'create context apex\$session using ${APP_SCHEMA}.apx_test_apex_session';
+      dbms_output.put_line('OK: context APEX\$SESSION tiruan dibuat.');
+   elsif l_schema = '${APP_SCHEMA}' and l_package = 'APX_TEST_APEX_SESSION' then
+      dbms_output.put_line('OK: context APEX\$SESSION tiruan sudah ada.');
+   else
+      dbms_output.put_line('Context APEX\$SESSION sudah dipakai ' || l_schema || '.' || l_package || ', simulasi dilewati.');
+   end if;
+end;
+/
+exit
+SQLEOF
+fi
 
 run_sql database/install.sql
 
