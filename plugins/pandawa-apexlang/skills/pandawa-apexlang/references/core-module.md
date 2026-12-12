@@ -17,9 +17,9 @@ View: `APX_<APP>_APPROVALS_V` (+ `can_act_yn`) dan `APX_<APP>_USER_ROLES_V`.
 | API | Fungsi |
 | --- | --- |
 | `app_user` | `APP_USER` (APEX) atau `SESSION_USER`, uppercase |
-| `has_role(p_role [, p_username])` / `has_role_yn` | ADMIN lolos semua. Mode bootstrap (belum ada ADMIN) → TRUE |
+| `has_role(p_role [, p_username])` / `has_role_yn` | ADMIN lolos semua. User tanpa role → FALSE, juga sebelum ada ADMIN (fail-closed, sejak #11) |
 | `has_any_role([p_username])` | User terdaftar. Dipakai skema `app-users` |
-| `bootstrap_mode` | TRUE bila belum ada user ber-role ADMIN |
+| `bootstrap_mode` | TRUE bila belum ada user ber-role ADMIN (setup belum selesai). Informasi saja, tidak memberi akses |
 | `set_test_user(p_username)` | **Hanya untuk unit test** di luar APEX |
 
 ## `APX_<APP>_DOC_PKG`
@@ -54,6 +54,7 @@ Perubahan status dokumen dilakukan lewat dynamic SQL. Nama tabel dan kolom beras
 | -20112 | Transisi status tidak diizinkan |
 | -20120 | Entitas immutable diubah/dihapus |
 | -20121 | Baris detail diubah saat induk terkunci |
+| -20130 | ADMIN terakhir dihapus atau diturunkan (trigger `APX_<APP>_USER_ROLES_ADMIN_TRG`) |
 | -202xx | Disarankan untuk validate hook & rule custom aplikasi |
 
 ## Trigger per entitas (`APX_<APP>_<TABEL>_TRG`)

@@ -932,9 +932,9 @@ def admin_pages(ctx):
                                          [("USER_ROLE_ID", "ID", "hidden"), ("USERNAME", "Username", "text"), ("ROLE_CODE", "Role", "text"),
                                           ("ROLE_NAME", "Nama Role", "text"), ("CREATED_BY", "Dibuat Oleh", "text"), ("CREATED_ON", "Dibuat", "date")],
                                          "admin-rights", form_page=501, pk="USER_ROLE_ID", sort_col="USERNAME",
-                                         help_text="Selama belum ada user ber-role ADMIN, semua user dianggap ADMIN (bootstrap).",
+                                         help_text="Hanya user yang terdaftar di sini yang bisa membuka aplikasi. ADMIN pertama didaftarkan lewat database/admin/create_users.sql. ADMIN terakhir tidak bisa dihapus.",
                                          meta=("Mengatur role per user APEX.", "Admin mendaftarkan user dan role-nya.",
-                                               "Otorisasi dibaca %s_sec_pkg dari %s_user_roles. Bootstrap berakhir saat ADMIN pertama terdaftar."
+                                               "Otorisasi dibaca %s_sec_pkg dari %s_user_roles. Fail-closed: user tanpa role ditolak, juga sebelum ada ADMIN."
                                                % (app.prefix, app.prefix), CORE),
                                          region_meta=("Daftar user dan role.", "Admin list (Interactive Report).")))
     _simple_form(ctx, 501, "User Role", "user-role", "administration", "user-role", app.prefix.upper() + "_USER_ROLES",

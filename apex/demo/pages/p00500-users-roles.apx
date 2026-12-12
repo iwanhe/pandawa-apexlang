@@ -11,7 +11,7 @@ page 500 (
         authorizationScheme: @admin-rights
     }
     help {
-        helpText: Selama belum ada user ber-role ADMIN, semua user dianggap ADMIN (bootstrap).
+        helpText: Hanya user yang terdaftar di sini yang bisa membuka aplikasi. ADMIN pertama didaftarkan lewat database/admin/create_users.sql. ADMIN terakhir tidak bisa dihapus.
     }
     comments {
         comments:
@@ -26,7 +26,7 @@ page 500 (
             
             ## AI Guidance
             
-            Otorisasi dibaca apx_demo_sec_pkg dari apx_demo_user_roles. Bootstrap berakhir saat ADMIN pertama terdaftar.
+            Otorisasi dibaca apx_demo_sec_pkg dari apx_demo_user_roles. Fail-closed: user tanpa role ditolak, juga sebelum ada ADMIN.
             
             ## Source
             

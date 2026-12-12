@@ -11,7 +11,8 @@ Mulai dengan `scripts/doctor.sh` (tambah `--deep` untuk membuktikan output gener
 | `PLS-00231` | Fungsi lokal blok anonim dipakai di SQL | Pakai variabel atau prosedur lokal |
 | `ORA-04091 mutating table` | Trigger membaca tabelnya sendiri pada `INSERT ... SELECT` | Insert per baris (`VALUES`) atau compound trigger |
 | Import: `ORDS Authentication request failed. Reason: Not Found` | Schema belum terdaftar di ORDS | SQL Workshop → RESTful Services → Register Schema with ORDS |
-| Halaman "Akses ditolak ... APP_USERS" | User belum punya role; mode bootstrap berakhir saat ADMIN pertama terdaftar | Administration → Users & Roles, atau insert ke `APX_<APP>_USER_ROLES` |
+| Halaman "Akses ditolak ... APP_USERS" | User belum punya role. Ini juga berlaku sebelum ada ADMIN (sejak #11 tidak ada mode bootstrap yang membuka semua akses) | Jalankan `database/admin/create_users.sql` untuk ADMIN pertama; sesudahnya Administration → Users & Roles, atau insert ke `APX_<APP>_USER_ROLES` |
+| ORA-20130 saat menghapus/mengubah user role | Baris itu ADMIN terakhir | Daftarkan ADMIN lain dulu, baru hapus/ubah yang lama |
 | Side menu di HP langsung menutup | Bug Universal Theme 26.2.1 | `app.nav_fix: true` (default) memuat `nav-fix.js` |
 | E2E: `networkidle` timeout | APEX menjaga koneksi terbuka | Tunggu `load` + `.t-Body` (helper sudah melakukannya) |
 | E2E: "Login gagal: masih di halaman login" padahal kredensial benar | Redirect lambat | Helper menunggu URL keluar dari login (maks. 60 s) |

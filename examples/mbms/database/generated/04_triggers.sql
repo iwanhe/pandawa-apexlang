@@ -21,6 +21,53 @@ begin
 end;
 /
 
+-- ADMIN terakhir tidak boleh dihapus atau diturunkan (#11). Dicek per statement
+-- (bukan per baris) supaya tidak kena mutating table. Baris ADMIN di apx_mbms_roles
+-- dikunci selama transaksi supaya dua sesi tidak bisa menghapus dua ADMIN
+-- terakhir secara bersamaan.
+create or replace trigger apx_mbms_user_roles_admin_trg
+for update or delete on apx_mbms_user_roles
+compound trigger
+
+   g_admin_touched boolean := false;
+
+   before each row is
+      l_dummy apx_mbms_roles.role_code%type;
+   begin
+      if :old.role_code = 'ADMIN' and not g_admin_touched then
+         g_admin_touched := true;
+         begin
+            select role_code
+              into l_dummy
+              from apx_mbms_roles
+             where role_code = 'ADMIN'
+               for update;
+         exception
+            when no_data_found then
+               null;
+         end;
+      end if;
+   end before each row;
+
+   after statement is
+      l_admins number;
+   begin
+      if g_admin_touched then
+         g_admin_touched := false;
+         select count(*)
+           into l_admins
+           from apx_mbms_user_roles
+          where role_code = 'ADMIN';
+         if l_admins = 0 then
+            raise_application_error(-20130
+               ,'ADMIN terakhir tidak boleh dihapus atau diubah. Daftarkan ADMIN lain lebih dulu.');
+         end if;
+      end if;
+   end after statement;
+
+end apx_mbms_user_roles_admin_trg;
+/
+
 create or replace trigger apx_mbms_business_units_trg
 before insert or update on apx_mbms_business_units
 for each row

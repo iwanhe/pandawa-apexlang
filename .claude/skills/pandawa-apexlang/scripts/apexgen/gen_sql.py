@@ -279,7 +279,7 @@ declare
    c_workspace    constant varchar2(100) := null;  -- isi bila dijalankan via SQLcl
    c_extra_admin  constant varchar2(255) := null;  -- akun workspace lain yang juga dijadikan ADMIN
    -- Akun yang menjalankan script ini (developer di SQL Workshop) otomatis didaftarkan sebagai ADMIN,
-   -- supaya tidak terkunci begitu mode bootstrap berakhir (ADMIN pertama terdaftar).
+   -- karena otorisasi fail-closed: tanpa ADMIN tidak ada yang bisa membuka halaman admin.
    l_runner       varchar2(255) := upper(sys_context('APEX$SESSION', 'APP_USER'));
 
    procedure add_user (
