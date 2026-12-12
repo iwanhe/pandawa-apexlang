@@ -68,7 +68,7 @@ declare
       return l_id;
    end pending_for;
 begin
-   -- role test (mode bootstrap berakhir begitu ada ADMIN)
+   -- role test (otorisasi fail-closed: tanpa role tidak ada akses)
    insert into apx_demo_user_roles (username, role_code) values ('T_ADMIN', 'ADMIN');
    insert into apx_demo_user_roles (username, role_code) values ('T_REQ', 'REQUESTER');
    insert into apx_demo_user_roles (username, role_code) values ('T_MGR', 'MANAGER');

@@ -26,7 +26,7 @@ Format `KODE: Nama`. `ADMIN` selalu ditambahkan. Role disimpan di `APX_<APP>_ROL
 
 Format `nama-skema: [ROLE, ...]`. Dua skema selalu tersedia:
 
-- `app-users`: user terdaftar, yaitu punya minimal 1 role (atau mode bootstrap).
+- `app-users`: user terdaftar, yaitu punya minimal 1 role. Sebelum ada ADMIN pun tidak ada pengecualian (fail-closed).
 - `admin-rights`: role `ADMIN`.
 
 Role `ADMIN` lolos semua skema.

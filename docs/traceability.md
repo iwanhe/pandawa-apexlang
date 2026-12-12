@@ -8,10 +8,10 @@ Status: **OK** = ada realisasi dan test; **Belum diuji** = ada realisasi tanpa t
 
 | REQ | Requirement | app.yaml | Halaman | Realisasi lain | Test | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-3.1 | Sistem harus hanya mengizinkan user dengan minimal satu role membuka halaman aplikasi. | `app` | - | - | `tests/e2e/tests/roles.spec.ts`<br>`tests/e2e/tests/smoke.spec.ts` | OK |
+| REQ-3.1 | Sistem harus hanya mengizinkan user dengan minimal satu role membuka halaman aplikasi. | `app` | - | - | `tests/db/test_security.sql`<br>`tests/e2e/tests/roles.spec.ts`<br>`tests/e2e/tests/smoke.spec.ts` | OK |
 | REQ-3.2 | Sistem harus hanya mengizinkan role WAREHOUSE dan ADMIN membuat dan mengubah Department dan Item. | `entities.DEPARTMENTS`<br>`entities.ITEMS` | 200, 201, 210, 211 | - | `tests/e2e/tests/roles.spec.ts` | OK |
 | REQ-3.3 | Sistem harus hanya mengizinkan role REQUESTER, MANAGER, dan ADMIN membuat dan mengubah Permintaan Barang. | `entities.REQUESTS`<br>`entities.REQUEST_LINES` | 300, 301, 302, 310, 311 | - | `tests/e2e/tests/roles.spec.ts` | OK |
-| REQ-3.4 | Sistem harus hanya mengizinkan ADMIN mengelola user, role, dan konfigurasi approval. | `app` | - | - | `tests/e2e/tests/roles.spec.ts` | OK |
+| REQ-3.4 | Sistem harus hanya mengizinkan ADMIN mengelola user, role, dan konfigurasi approval. | `app` | - | - | `tests/db/test_security.sql`<br>`tests/e2e/tests/roles.spec.ts` | OK |
 | REQ-4.1 | Sistem harus menyimpan Department dengan kode unik dan nama. | `entities.DEPARTMENTS` | 200, 201 | - | `tests/db/test_master_reports.sql` | OK |
 | REQ-4.2 | Sistem harus menyimpan Item dengan kode unik, kategori (ATK, IT, Consumables), satuan, dan harga standar tidak negatif. | `entities.ITEMS` | 210, 211 | - | `tests/db/test_master_reports.sql` | OK |
 | REQ-4.3 | Selama Department atau Item tidak aktif, sistem harus menyembunyikannya dari pilihan di form permintaan. | `entities.DEPARTMENTS.columns.ACTIVE_YN`<br>`entities.ITEMS.columns.ACTIVE_YN` | 200, 201, 210, 211 | - | `tests/e2e/tests/features.spec.ts` | OK |

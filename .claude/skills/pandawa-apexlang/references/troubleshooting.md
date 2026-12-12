@@ -13,7 +13,8 @@ Mulai dengan `scripts/doctor.sh` (atau `python3 <skill>/scripts/doctor.py app.ya
 | `ORA-04091 mutating table` | Trigger membaca tabelnya sendiri pada `INSERT ... SELECT` | Insert per baris (`VALUES`) atau compound trigger (P2, P6) |
 | Submit ditolak `-201xx` | Validate hook / aturan bisnis custom | Pesan error dari package custom |
 | Import: `ORDS Authentication request failed. Reason: Not Found` | Schema belum terdaftar di ORDS | SQL Workshop → RESTful Services → Register Schema with ORDS (I1) |
-| Halaman "Akses ditolak ... APP_USERS" | User belum punya role; mode bootstrap berakhir saat ADMIN pertama terdaftar | Administration → Users & Roles, atau insert ke `APX_<APP>_USER_ROLES` (I4) |
+| Halaman "Akses ditolak ... APP_USERS" | User belum punya role. Sejak #11 ini juga berlaku sebelum ada ADMIN (tidak ada mode bootstrap yang membuka semua akses) | Jalankan `database/admin/create_users.sql` untuk ADMIN pertama; sesudahnya Administration → Users & Roles, atau insert ke `APX_<APP>_USER_ROLES` (I4) |
+| ORA-20130 saat menghapus/mengubah user role | Baris itu ADMIN terakhir | Daftarkan ADMIN lain dulu, baru hapus/ubah yang lama |
 | Side menu di HP langsung menutup | Bug Universal Theme 26.2.1 | `app.nav_fix: true` (default) memuat `nav-fix.js` (R3) |
 | Check constraint `_CKn` dilanggar | Format kolom `semantic` | Pesan validasi di form menjelaskan formatnya |
 | E2E: `networkidle` timeout | APEX menjaga koneksi terbuka | Tunggu `load` + `.t-Body` (E1) |

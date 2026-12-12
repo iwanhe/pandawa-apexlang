@@ -41,7 +41,7 @@ Aturan umum:
 
 - Maker-checker selalu berlaku.
 - `ADMIN` lolos semua role.
-- Selama belum ada ADMIN, semua user dianggap ADMIN (bootstrap).
+- Tanpa ADMIN tidak ada yang bisa masuk: user tanpa role selalu ditolak. Daftarkan ADMIN pertama dengan `database/admin/create_users.sql`. ADMIN terakhir tidak bisa dihapus atau diturunkan (ORA-20130).
 
 ## Simulasi
 

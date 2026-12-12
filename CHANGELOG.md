@@ -6,6 +6,14 @@ Proyek yang dibuat dari versi lama: ambil skill terbaru, jalankan `scripts/gener
 
 ## Belum dirilis
 
+- **Keamanan (#11): otorisasi fail-closed.** `has_role` dan `has_any_role` di `APX_<APP>_SEC_PKG` tidak lagi mengembalikan TRUE untuk semua user selama belum ada ADMIN. User tanpa role selalu ditolak, dan role non-ADMIN tidak pernah dapat hak ADMIN, sebelum maupun sesudah ADMIN pertama terdaftar. `bootstrap_mode` tetap ada sebagai informasi (setup belum selesai) dan tidak memberi akses. ADMIN pertama didaftarkan lewat `database/admin/create_users.sql` (akun yang menjalankannya otomatis jadi ADMIN). Versi package `01.01.00`.
+- Trigger baru `APX_<APP>_USER_ROLES_ADMIN_TRG` (compound, per statement): menghapus atau menurunkan ADMIN terakhir ditolak dengan `ORA-20130`. Baris ADMIN di `APX_<APP>_ROLES` dikunci selama transaksi supaya dua sesi tidak bisa menghapus dua ADMIN terakhir bersamaan.
+- Test DB `tests/db/test_security.sql` (DEMO, REQ-3.1 dan REQ-3.4) dan `examples/mbms/tests/db/test_mbms_security.sql`. Teks bantuan halaman Users & Roles, `core-module.md`, troubleshooting, gotcha I4, dan template README aplikasi diperbarui.
+
+  Dampak ke proyek turunan: ambil skill terbaru, `scripts/generate.sh`, lalu jalankan ulang `database/generated/03_core_packages.sql` dan `04_triggers.sql` di workspace dan import ulang zip. **Pastikan sudah ada minimal satu ADMIN di `APX_<APP>_USER_ROLES` sebelum package baru dipasang**, karena tanpa ADMIN tidak ada yang bisa masuk. `remove_users.sql` kini gagal bila akan menghapus ADMIN terakhir.
+
+  Bukti: CI pada PR ini (database-test menjalankan test baru di Oracle Free). E2E di sandbox belum dijalankan.
+
 - CI: SQLcl di-pin ke `26.3.1.301.1413` (versi run CI hijau terakhir, [46665520107](https://github.com/iwanhe/pandawa-apexlang/actions/runs/46665520107)) dengan verifikasi SHA-256, menggantikan `sqlcl-latest.zip` (#16). Job database-test kini juga mencetak `sql -V`. Cara upgrade di CONTRIBUTING.
 
 - Lisensi Apache-2.0 untuk toolkit: `LICENSE` dan `NOTICE` di root, salinannya di `plugins/pandawa-apexlang/` dan `LICENSE.txt` di folder skill; field `license` di `plugin.json`; bagian Lisensi di README. Materi Oracle tetap UPL 1.0 dan didaftar di `NOTICE`.
