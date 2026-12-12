@@ -9,6 +9,7 @@ Output (relatif terhadap folder app.yaml):
     database/admin/create_users.sql akun workspace + role (dari users: di app.yaml)
     database/admin/remove_users.sql
     apex/<alias>/                   source APEXlang (APEX 26.2)
+    apex/<alias>/deployments/       default.json (produksi, debug mati) + dev.json (debug, tidak ikut zip)
     dist/<alias>-apexlang.zip       siap App Builder > Import
     tests/e2e/pages.json            daftar halaman untuk smoke test Playwright
     docs/traceability.md            matriks REQ-ID FRS -> spec/halaman/SQL/test (bila docs/02-frs.md punya REQ-ID)
@@ -53,10 +54,28 @@ def build_apex(app, root):
     else:
         os.remove(os.path.join(out, "shared-components", "static-files", "js", "nav-fix.js"))
     ctx = gen_apex.generate(app)
+    ctx.files["deployments/default.json"] = deployment(app, debugging=False)
+    ctx.files[DEV_DEPLOYMENT] = deployment(app, debugging=True)
     for rel, content in ctx.files.items():
         write(os.path.join(out, rel), content)
     overlay_custom(app, root, out, ctx)
     return out, ctx
+
+
+def deployment(app, debugging):
+    """deployments/*.json: nilai yang dipakai saat import (menimpa application.apx).
+    default.json = produksi (debug mati, Session State Protection aktif); dev.json = debug nyala.
+    ID aplikasi dikunci bila app.id diisi. Checksum salt sengaja tidak ditulis (repo bisa publik)."""
+    a = {}
+    if app.app_id is not None:
+        a["id"] = app.app_id
+    a["runtime"] = {"debugging": debugging}
+    if not debugging:
+        a["sessionStateProtection"] = {"enabled": True}
+    return json.dumps({"app": a}, indent=2, separators=(",", " : ")) + "\n"
+
+
+DEV_DEPLOYMENT = "deployments/dev.json"
 
 
 def overlay_custom(app, root, out, ctx):
@@ -108,7 +127,7 @@ def add_openers(out, access):
             a["openers"] = sorted(no for no, t in texts.items() if no not in modal and no != a["no"] and pat.search(t))
 
 
-def zip_dir(src, dst):
+def zip_dir(src, dst, exclude=()):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.path.exists(dst):
         os.remove(dst)
@@ -116,7 +135,10 @@ def zip_dir(src, dst):
         for dp, _dn, fns in os.walk(src):
             for fn in sorted(fns):
                 full = os.path.join(dp, fn)
-                z.write(full, os.path.relpath(full, src))
+                rel = os.path.relpath(full, src)
+                if rel.replace(os.sep, "/") in exclude:
+                    continue
+                z.write(full, rel)
 
 
 def main():
@@ -163,7 +185,7 @@ def main():
 
     zip_path = os.path.join(root, "dist", "%s-apexlang.zip" % app.alias.lower())
     if not args.no_zip:
-        zip_dir(out, zip_path)
+        zip_dir(out, zip_path, exclude={DEV_DEPLOYMENT})   # zip untuk App Builder = konfigurasi produksi
 
     n_pages = len([f for f in ctx.files if f.startswith("pages/")]) + 2  # + global page & login
     print("OK  %s (%s): %d entitas, %d dokumen, %d laporan, %d halaman"

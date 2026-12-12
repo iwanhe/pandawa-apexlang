@@ -1,7 +1,10 @@
 {
   "app" : {
     "runtime" : {
-      "debugging" : true
+      "debugging" : false
+    },
+    "sessionStateProtection" : {
+      "enabled" : true
     }
   }
 }

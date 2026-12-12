@@ -30,6 +30,10 @@ Tanpa secret ini test akses per role di-skip (workflow memberi warning). Test fu
 2. **Aplikasi:** App Builder → Import → `dist/<alias>-apexlang.zip` (dari generate lokal atau artifact CI `apexlang-root`). Upload apa adanya, jangan diekstrak.
    - Upgrade: pilih **Replace Existing Application**.
    - Bila muncul error ORDS, lihat gotcha I1.
+   - Zip memakai `deployments/default.json`: debug mati dan Session State Protection aktif. Aplikasi yang dulu di-import dengan generator ≤ 1.6.0 masih debug menyala sampai di-import ulang.
+   - Butuh debug di workspace pengembangan? Import lewat SQLcl dengan `deployments/dev.json` (tidak ikut zip):
+     `apex import -input apex/<alias> -deployment apex/<alias>/deployments/dev.json`.
+     Jangan pakai `dev.json` untuk UAT atau produksi.
 3. **User:** SQL Workshop → SQL Scripts → `database/admin/create_users.sql` → Run → View Results (password tercetak di sini).
    - `c_password` (di salinan, jangan commit): password sama untuk semua user.
    - `c_extra_admin`: akun workspace Anda sebagai ADMIN.

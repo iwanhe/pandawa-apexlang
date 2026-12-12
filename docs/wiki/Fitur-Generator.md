@@ -6,7 +6,7 @@ Ringkasan. Format lengkap: [`app-spec.md`](https://github.com/iwanhe/pandawa-ape
 
 | Bagian | Isi |
 | --- | --- |
-| `app` | kode (prefix `APX_<CODE>_`), alias, nama, `frs`, `req`, `advice`, `nav_fix` |
+| `app` | kode (prefix `APX_<CODE>_`), alias, nama, `version`, `id`, `session`, `language`, `frs`, `req`, `advice`, `nav_fix` |
 | `roles`, `authorizations` | role dan skema otorisasi; `app-users` dan `admin-rights` otomatis, ADMIN lolos semua |
 | `groups` | grup menu |
 | `entities` | tabel + halaman list + form (detail di bawah) |
