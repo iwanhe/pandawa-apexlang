@@ -43,6 +43,8 @@ pip install pyyaml
 scripts/generate.sh                                  # generate + cek struktur
 SQLCL_BIN=~/sqlcl/bin/sql scripts/validate.sh        # apex validate (SQLcl 26.2+, Java 17/21)
 DB_CONN=apx/pwd@localhost:1521/FREEPDB1 SQLCL_BIN=~/sqlcl/bin/sql tests/db/run.sh
+# + simulasi sesi APEX (hanya database TANPA APEX, mis. Oracle Free di bawah):
+# DB_SYS_CONN=system/x@localhost:1521/FREEPDB1 DB_CONN=... tests/db/run.sh
 cd tests/e2e && npm install && npx playwright install chromium
 APEX_APP_URL=... APEX_USERNAME=... APEX_PASSWORD=... APEX_ROLE_PASSWORD=... npx playwright test --project=desktop-chrome
 ```

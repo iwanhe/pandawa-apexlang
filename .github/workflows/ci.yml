@@ -111,6 +111,8 @@ jobs:
     env:
       SQLCL_BIN: /opt/sqlcl/bin/sql
       DB_CONN: apx/ci_AppPassword1@localhost:1521/FREEPDB1
+      # Untuk context APEX$SESSION tiruan (simulasi sesi APEX di test, #12). Hanya container CI.
+      DB_SYS_CONN: system/ci_SysPassword1@localhost:1521/FREEPDB1
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

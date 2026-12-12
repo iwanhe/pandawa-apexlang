@@ -81,8 +81,8 @@ Logic custom yang **tidak bisa** diekspresikan spec ditulis di `database/custom/
 - **Validate hook dokumen** (budget check, kelengkapan): `procedure check_x (p_doc_id in number)` → `raise_application_error(-202xx, 'pesan')`.
 - **View laporan & costing:** `APX_<APP>_<NAMA>_V`.
 - **Trigger tambahan:** mis. posting stok. Gunakan `follows apx_<app>_<tabel>_trg`.
-- **Data dummy:** `database/seed/*.sql`. Bila memasukkan dokumen berstatus APPROVED, gunakan `apx_<app>_approval_pkg.set_bypass(true)`, lalu kembalikan ke false.
-- **Test:** `tests/db/test_*.sql` menguji rule dengan `apx_<app>_sec_pkg.set_test_user`. Sebut REQ-ID di pesan assert (`'REQ-5.4 level 2 dibuat'`) agar tercatat di traceability. Contoh: `tests/db/test_approval.sql`, `tests/db/test_master_reports.sql`.
+- **Data dummy:** `database/seed/*.sql`. Bila memasukkan dokumen berstatus APPROVED, gunakan `apx_<app>_approval_pkg.set_bypass(true)`, lalu kembalikan ke false. Bypass hanya berlaku dalam satu transaksi, jadi jangan `commit` di antara `set_bypass(true)` dan insert dokumennya.
+- **Test:** `tests/db/test_*.sql` menguji rule dengan `apx_<app>_sec_pkg.set_test_user` (hanya berlaku di luar APEX). Sebut REQ-ID di pesan assert (`'REQ-5.4 level 2 dibuat'`) agar tercatat di traceability. Contoh: `tests/db/test_approval.sql`, `tests/db/test_master_reports.sql`.
 - Sebut REQ-ID juga di komentar SQL custom yang merealisasikannya (`-- REQ-6.1: ...`).
 
 **Gate:** CI `database-test` hijau; di `docs/traceability.md` REQ MUST yang bisa diuji di database berstatus **OK**.
