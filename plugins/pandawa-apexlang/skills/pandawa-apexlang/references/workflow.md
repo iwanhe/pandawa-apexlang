@@ -103,7 +103,7 @@ Logic custom yang **tidak bisa** diekspresikan spec ditulis di `database/custom/
 
 Lihat `references/deployment-testing.md` §2:
 
-1. Jalankan `database/install.sql` lewat SQL Workshop → SQL Scripts.
+1. Jalankan `database/install.sql` lewat SQL Workshop → SQL Scripts. Aplikasi yang sudah terpasang dan berisi data: jalankan `database/upgrade_code.sql`.
 2. Import zip.
 3. Jalankan `database/admin/create_users.sql`.
 

@@ -59,7 +59,7 @@ git add -A && git commit -m "Generate" && git push   # CI: apex validate + test 
 
 Deploy ke oracleapex.com:
 
-1. SQL Workshop → SQL Scripts → `database/install.sql`.
+1. SQL Workshop → SQL Scripts → `database/install.sql`. Aplikasi yang sudah terpasang dan berisi data: `database/upgrade_code.sql` (kode saja, data tidak tersentuh).
 2. App Builder → Import → `dist/<alias>-apexlang.zip`.
 3. SQL Workshop → SQL Scripts → `database/admin/create_users.sql`.
 
@@ -83,7 +83,7 @@ Ganti isinya dengan aplikasi Anda.
 | `docs/` | Blueprint, FRS, dan matriks acceptance proyek (template: `assets/templates/docs/` di skill) |
 | `docs/wiki/` | Halaman [Wiki](https://github.com/iwanhe/pandawa-apexlang/wiki); disinkronkan otomatis oleh workflow **Sinkron Wiki** saat push ke `main` |
 | `database/custom/`, `database/seed/` | Logic bisnis manual (package, view laporan, validate hook) & data dummy |
-| `database/generated/`, `database/install.sql`, `database/admin/` | **Generated.** Jangan diedit |
+| `database/generated/`, `database/install.sql`, `database/upgrade_code.sql`, `database/admin/` | **Generated.** Jangan diedit |
 | `apex/<alias>/` | **Generated** source APEXlang |
 | `tests/db/` | Runner + test PL/SQL (dijalankan CI di Oracle Free) |
 | `tests/e2e/` | Playwright: regression side menu (HP) & smoke test semua halaman |

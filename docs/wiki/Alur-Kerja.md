@@ -14,7 +14,7 @@
 
 ## Aturan penting
 
-- **Jangan edit file hasil generate**: `apex/<alias>/`, `database/generated/`, `database/install.sql`, `database/admin/*_users.sql`, `tests/e2e/pages.json`, `docs/traceability.md`. Ubah `app.yaml`, `database/custom/`, atau `apex-custom/`, lalu generate ulang.
+- **Jangan edit file hasil generate**: `apex/<alias>/`, `database/generated/`, `database/install.sql`, `database/upgrade_code.sql`, `database/admin/*_users.sql`, `tests/e2e/pages.json`, `docs/traceability.md`. Ubah `app.yaml`, `database/custom/`, atau `apex-custom/`, lalu generate ulang.
 - **Standar Pandawa**: objek `APX_<APP>_*`, rentang halaman (100 home, 200 master, 300 transaksi, 400 laporan, 500 admin), setiap halaman punya alias dan authorization scheme, MVC (region membaca view, logic di package).
 - **Approval** selalu lewat core engine; status dokumen tidak diubah dengan update langsung.
 - **Data sandbox dummy**; password tidak pernah di-commit.

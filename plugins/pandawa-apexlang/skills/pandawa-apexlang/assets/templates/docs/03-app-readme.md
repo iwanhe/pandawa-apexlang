@@ -15,6 +15,7 @@ Rancangan:
 | --- | --- |
 | `app.yaml` | Spesifikasi aplikasi (sumber generator) |
 | `database/install.sql` | Install gabungan (generated + custom + seed) |
+| `database/upgrade_code.sql` | Upgrade kode saja (package, trigger, view) untuk aplikasi yang sudah terisi data |
 | `database/custom/`, `database/seed/` | Logic bisnis manual & data dummy |
 | `database/admin/create_users.sql` | Buat user demo + role |
 | `apex/<alias>/` | Source APEXlang (generated) |
@@ -23,6 +24,7 @@ Rancangan:
 ## Instalasi di oracleapex.com
 
 1. **Database:** SQL Workshop → SQL Scripts → Upload `database/install.sql` → Run, pastikan 0 error.
+   Upgrade aplikasi yang sudah terpasang: jalankan `database/upgrade_code.sql`, bukan `install.sql`. Data tidak tersentuh; perubahan struktur tabel butuh script migrasi sendiri.
 2. **Aplikasi:** App Builder → Import → `<alias>-apexlang.zip`. Ambil dari artifact CI `apexlang-root`, atau jalankan `scripts/generate.sh`. Pilih **Replace Existing Application** saat upgrade.
 3. **User:** SQL Workshop → SQL Scripts → `database/admin/create_users.sql` → Run → **View Results** untuk melihat password.
    - Password **sama untuk semua user**: isi `c_password` di salinan file sebelum upload. Jangan di-commit. Password harus lolos password policy workspace.
